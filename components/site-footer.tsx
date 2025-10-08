@@ -10,6 +10,7 @@ export function SiteFooter() {
       { name: "About", href: "/about" },
       { name: "Contact Us", href: "/contact" },
       { name: "Site Map", href: "/sitemap" },
+      { name: "Subsidiary Projects", href: "/subsidiary-projects" },
     ],
     legal: [
       { name: "Terms of Service", href: "/terms-conditions" },
