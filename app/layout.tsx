@@ -7,9 +7,9 @@ import { SiteHeader } from "@/components/site-header"
 import "@/styles/globals.css"
 
 export const metadata: Metadata = {
-  title: "v0 App",
-  description: "Created with v0",
-  generator: "v0.app",
+  title: "Forbes - Business News & Financial Information",
+  description: "Get the latest business news, financial information, and market insights from Forbes. Stay updated with breaking news, analysis, and expert opinions.",
+  generator: "Forbes CMS",
 }
 
 export default function RootLayout({
