@@ -1,9 +1,10 @@
 "use client"
 import { useEffect, useMemo, useState } from "react"
-import { getAllPosts, seedIfEmpty, type Post } from "@/lib/posts"
+import { postsApi, convertApiPostToLocal, type ApiPost } from "@/lib/api"
 import { Input } from "@/components/ui/input"
 import { BlogCard } from "@/components/blog-card"
-import { Empty } from "@/components/ui/empty"
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from "@/components/ui/empty"
+import { Skeleton } from "@/components/ui/skeleton"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -11,14 +12,36 @@ const PAGE_SIZE = 6
 const featuredTags = ["Business", "Technology", "Markets", "Finance", "Leadership"]
 
 export default function HomePage() {
-  const [posts, setPosts] = useState<Post[]>([])
+  const [posts, setPosts] = useState<ApiPost[]>([])
   const [query, setQuery] = useState("")
   const [visible, setVisible] = useState(PAGE_SIZE)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    seedIfEmpty()
-    setPosts(getAllPosts())
+    setMounted(true)
   }, [])
+
+  useEffect(() => {
+    if (!mounted) return
+
+    const fetchPosts = async () => {
+      try {
+        setLoading(true)
+        setError(null)
+        const response = await postsApi.getAllPosts()
+        setPosts(response.data)
+      } catch (err) {
+        console.error('Failed to fetch posts:', err)
+        setError('Failed to load posts. Please try again later.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchPosts()
+  }, [mounted])
 
   const filtered = useMemo(() => {
     if (!query.trim()) return posts
@@ -31,6 +54,60 @@ export default function HomePage() {
   const visiblePosts = filtered.slice(0, visible)
   const canLoadMore = visible < filtered.length
 
+  if (!mounted || loading) {
+    return (
+      <div className="min-h-screen bg-white dark:bg-gray-900">
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex flex-col lg:flex-row gap-8 mb-12">
+            <div className="lg:w-2/3">
+              <Skeleton className="h-[500px] rounded-lg mb-4" />
+            </div>
+            <div className="lg:w-1/3 space-y-6">
+              <Skeleton className="h-8 w-48" />
+              {[1, 2].map((i) => (
+                <div key={i} className="space-y-3">
+                  <Skeleton className="h-6 w-full" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="bg-white dark:bg-gray-800 rounded-lg overflow-hidden shadow-sm border border-gray-200 dark:border-gray-700">
+                <Skeleton className="h-48 w-full" />
+                <div className="p-6 space-y-3">
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-6 w-full" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-white dark:bg-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Error Loading Posts</h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900">
       {/* Hero Section */}
@@ -42,7 +119,7 @@ export default function HomePage() {
               <div className="lg:w-2/3">
                 <div className="relative h-[500px] rounded-lg overflow-hidden mb-4 shadow-lg">
                   <Image
-                    src={featuredPost.thumbnailUrl || "/placeholder.jpg"}
+                    src={featuredPost.cover_image?.url || "/placeholder.jpg"}
                     alt={featuredPost.title}
                     fill
                     className="object-cover"
@@ -55,7 +132,7 @@ export default function HomePage() {
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 leading-tight">{featuredPost.title}</h1>
                     <p className="text-gray-200 text-lg mb-6 line-clamp-3 max-w-2xl">{featuredPost.excerpt}</p>
                     <Link 
-                      href={`/post/${featuredPost.slug}`}
+                      href={`/post/${featuredPost.id}`}
                       className="inline-flex items-center text-lg font-semibold text-white hover:text-red-400 transition-colors group"
                     >
                       Read More
@@ -72,8 +149,8 @@ export default function HomePage() {
             <div className="lg:w-1/3 space-y-6">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-3">Latest Stories</h2>
               {secondaryPosts.map((post) => (
-                <div key={post.slug} className="border-b border-gray-200 dark:border-gray-700 pb-6 last:border-b-0">
-                  <Link href={`/post/${post.slug}`} className="group">
+                <div key={post.id} className="border-b border-gray-200 dark:border-gray-700 pb-6 last:border-b-0">
+                  <Link href={`/post/${post.id}`} className="group">
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-500 transition-colors leading-tight mb-2">
                       {post.title}
                     </h3>
@@ -84,7 +161,7 @@ export default function HomePage() {
                       </span>
                       <span className="mx-2 text-gray-300 dark:text-gray-600">•</span>
                       <span className="text-xs text-gray-500 dark:text-gray-400">
-                        {new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        {new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                       </span>
                     </div>
                   </Link>
@@ -130,11 +207,14 @@ export default function HomePage() {
         </div>
 
         {visiblePosts.length === 0 ? (
-          <Empty
-            className="border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 p-12 text-center"
-            title="No articles found"
-            description="Try adjusting your search or filter to find what you're looking for."
-          />
+          <div className="border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 p-12 text-center">
+            <Empty>
+              <EmptyHeader>
+                <EmptyTitle>No articles found</EmptyTitle>
+                <EmptyDescription>Try adjusting your search or filter to find what you're looking for.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {visiblePosts.map((post) => (
@@ -142,12 +222,12 @@ export default function HomePage() {
                 <BlogCard 
                   post={{
                     id: post.id,
-                    slug: post.slug,
+                    slug: post.id,
                     title: post.title,
                     excerpt: post.excerpt,
-                    thumbnailUrl: post.thumbnailUrl,
+                    thumbnailUrl: post.cover_image?.url,
                     tags: post.tags,
-                    publishedAt: post.publishedAt,
+                    publishedAt: post.date,
                   }}
                 />
               </div>

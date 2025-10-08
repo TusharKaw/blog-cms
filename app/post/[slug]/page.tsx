@@ -4,20 +4,43 @@ import { useParams, notFound } from "next/navigation"
 import Image from "next/image"
 import Head from "next/head"
 import Link from "next/link"
-import { getAllPosts, type Post } from "@/lib/posts"
+import { postsApi, convertApiPostToLocal, type ApiPost } from "@/lib/api"
 import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export default function PostPage() {
   const params = useParams<{ slug: string }>()
-  const [post, setPost] = useState<Post | null>(null)
-  const [allPosts, setAllPosts] = useState<Post[]>([])
+  const [post, setPost] = useState<ApiPost | null>(null)
+  const [allPosts, setAllPosts] = useState<ApiPost[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    const posts = getAllPosts()
-    const found = posts.find((p) => p.slug === params.slug)
-    setPost(found || null)
-    setAllPosts(posts)
-  }, [params.slug])
+    setMounted(true)
+  }, [])
+
+  useEffect(() => {
+    if (!mounted) return
+
+    const fetchPost = async () => {
+      try {
+        setLoading(true)
+        setError(null)
+        const response = await postsApi.getAllPosts()
+        const foundPost = response.data.find((p) => p.id === params.slug)
+        setPost(foundPost || null)
+        setAllPosts(response.data)
+      } catch (err) {
+        console.error('Failed to fetch post:', err)
+        setError('Failed to load post. Please try again later.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchPost()
+  }, [mounted, params.slug])
 
   // Get related posts (excluding current post)
   const relatedPosts = useMemo(() => {
@@ -33,10 +56,10 @@ export default function PostPage() {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
       headline: post.title,
-      datePublished: post.publishedAt,
-      dateModified: post.publishedAt,
-      image: [post.thumbnailUrl, ...(post.extraImages || [])].filter(Boolean),
-      author: { "@type": "Person", name: "Blogger Admin" },
+      datePublished: post.date,
+      dateModified: post.date,
+      image: [post.cover_image?.url].filter(Boolean),
+      author: { "@type": "Person", name: post.author.name },
       description: post.excerpt,
       mainEntityOfPage: {
         "@type": "WebPage",
@@ -45,10 +68,43 @@ export default function PostPage() {
     }
   }, [post])
 
-  if (post === null) {
+  if (!mounted || loading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12">
-        <p>Loading...</p>
+      <div className="min-h-screen bg-white dark:bg-gray-900">
+        <article className="mx-auto max-w-4xl px-4 py-8">
+          <header className="mb-8 space-y-4">
+            <Skeleton className="h-12 w-3/4" />
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+          </header>
+          <Skeleton className="h-64 w-full rounded-lg mb-8" />
+          <div className="space-y-4">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-2/3" />
+          </div>
+        </article>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-white dark:bg-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Error Loading Post</h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+          >
+            Try Again
+          </button>
+        </div>
       </div>
     )
   }
@@ -58,7 +114,7 @@ export default function PostPage() {
   }
 
   const pageUrl = typeof window !== "undefined" ? window.location.href : ""
-  const ogImage = post.thumbnailUrl || "/blog-og-image.jpg"
+  const ogImage = post.cover_image?.url || "/blog-og-image.jpg"
 
   return (
     <>
@@ -83,12 +139,14 @@ export default function PostPage() {
           <header className="mb-8 space-y-4">
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white leading-tight">{post.title}</h1>
             <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-              <time className="font-medium">{new Date(post.publishedAt).toLocaleDateString('en-US', { 
+              <time className="font-medium">{new Date(post.date).toLocaleDateString('en-US', { 
                 weekday: 'long', 
                 year: 'numeric', 
                 month: 'long', 
                 day: 'numeric' 
               })}</time>
+              <span aria-hidden>•</span>
+              <span className="font-medium">By {post.author.name}</span>
               <span aria-hidden>•</span>
               <div className="flex flex-wrap gap-2">
                 {post.tags.map((t) => (
@@ -100,41 +158,25 @@ export default function PostPage() {
             </div>
           </header>
 
-          <div className="relative mb-8 aspect-[16/9] overflow-hidden rounded-lg shadow-lg">
-            <Image
-              src={post.thumbnailUrl || "/placeholder.svg?height=360&width=640&query=blog%20header"}
-              alt={post.title}
-              fill
-              className="object-cover"
-              sizes="100vw"
-              priority
-              unoptimized
-            />
-          </div>
+          {post.cover_image && (
+            <div className="relative mb-8 aspect-[16/9] overflow-hidden rounded-lg shadow-lg">
+              <Image
+                src={post.cover_image.url}
+                alt={post.cover_image.alt || post.title}
+                fill
+                className="object-cover"
+                sizes="100vw"
+                priority
+                unoptimized
+              />
+            </div>
+          )}
 
           <div
             className="prose prose-lg max-w-none prose-neutral dark:prose-invert prose-headings:text-gray-900 dark:prose-headings:text-white prose-p:text-gray-700 dark:prose-p:text-gray-300"
-            dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+            dangerouslySetInnerHTML={{ __html: convertApiPostToLocal(post).contentHtml }}
           />
 
-          {post.extraImages?.length ? (
-            <section className="mt-12">
-              <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Gallery</h2>
-              <div className="grid gap-6 sm:grid-cols-2">
-                {post.extraImages.map((url, i) => (
-                  <div key={i} className="relative aspect-[16/10] overflow-hidden rounded-lg shadow-md">
-                    <Image
-                      src={url || "/placeholder.svg?height=320&width=512&query=blog%20image"}
-                      alt={`Post image ${i + 1}`}
-                      fill
-                      className="object-cover"
-                      unoptimized
-                    />
-                  </div>
-                ))}
-              </div>
-            </section>
-          ) : null}
 
           {/* More from infoBlizz Section */}
           {relatedPosts.length > 0 && (
@@ -144,13 +186,13 @@ export default function PostPage() {
                 {relatedPosts.map((relatedPost) => (
                   <Link 
                     key={relatedPost.id} 
-                    href={`/post/${relatedPost.slug}`}
+                    href={`/post/${relatedPost.id}`}
                     className="group block"
                   >
                     <div className="bg-white dark:bg-gray-800 rounded-lg overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-200 dark:border-gray-700">
                       <div className="relative aspect-[16/10] overflow-hidden">
                         <Image
-                          src={relatedPost.thumbnailUrl || "/placeholder.jpg"}
+                          src={relatedPost.cover_image?.url || "/placeholder.jpg"}
                           alt={relatedPost.title}
                           fill
                           className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -175,7 +217,7 @@ export default function PostPage() {
                         </p>
                         <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
                           <span>
-                            {new Date(relatedPost.publishedAt).toLocaleDateString('en-US', { 
+                            {new Date(relatedPost.date).toLocaleDateString('en-US', { 
                               month: 'short', 
                               day: 'numeric' 
                             })}
