@@ -49,7 +49,7 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-6">
-              Your trusted source for the latest business news, technology insights, and market analysis. 
+              Your trusted source for the latest Tech News, technology insights, and market analysis. 
               Stay informed with infoBlizz.
             </p>
             <div className="flex space-x-4">

@@ -136,7 +136,7 @@ export default function PostPage() {
             </section>
           ) : null}
 
-          {/* More from Forbes Section */}
+          {/* More from infoBlizz Section */}
           {relatedPosts.length > 0 && (
             <section className="mt-16 border-t border-gray-200 dark:border-gray-700 pt-12">
               <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">More from infoBlizz</h2>

@@ -8,9 +8,9 @@ import { SiteFooter } from "@/components/site-footer"
 import "@/styles/globals.css"
 
 export const metadata: Metadata = {
-  title: "Forbes - Business News & Financial Information",
-  description: "Get the latest business news, financial information, and market insights from Forbes. Stay updated with breaking news, analysis, and expert opinions.",
-  generator: "Forbes CMS",
+  title: "infoBlizz - Tech News & Financial Information",
+  description: "Get the latest Tech News, financial information, and market insights from infoBlizz. Stay updated with breaking news, analysis, and expert opinions.",
+  generator: "infoBlizz CMS",
 }
 
 export default function RootLayout({

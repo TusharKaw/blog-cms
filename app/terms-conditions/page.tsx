@@ -22,7 +22,7 @@ export default function TermsConditionsPage() {
               <section>
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Use License</h2>
                 <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
-                  Permission is granted to temporarily download one copy of the materials on Forbes' website 
+                  Permission is granted to temporarily download one copy of the materials on infoBlizz' website 
                   for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title.
                 </p>
                 <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
@@ -39,7 +39,7 @@ export default function TermsConditionsPage() {
               <section>
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Disclaimer</h2>
                 <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                  The materials on Forbes' website are provided on an 'as is' basis. Forbes makes no warranties, 
+                  The materials on infoBlizz' website are provided on an 'as is' basis. infoBlizz makes no warranties, 
                   expressed or implied, and hereby disclaims and negates all other warranties including without limitation, 
                   implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement 
                   of intellectual property or other violation of rights.
@@ -49,9 +49,9 @@ export default function TermsConditionsPage() {
               <section>
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Limitations</h2>
                 <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                  In no event shall Forbes or its suppliers be liable for any damages (including, without limitation, 
+                  In no event shall infoBlizz or its suppliers be liable for any damages (including, without limitation, 
                   damages for loss of data or profit, or due to business interruption) arising out of the use or 
-                  inability to use the materials on Forbes' website, even if Forbes or a Forbes authorized representative 
+                  inability to use the materials on infoBlizz' website, even if infoBlizz or a infoBlizz authorized representative 
                   has been notified orally or in writing of the possibility of such damage.
                 </p>
               </section>
@@ -59,7 +59,7 @@ export default function TermsConditionsPage() {
               <section>
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Contact Information</h2>
                 <p className="text-gray-600 dark:text-gray-300">
-                  If you have any questions about these Terms & Conditions, please contact us at legal@forbes.com
+                  If you have any questions about these Terms & Conditions, please contact us at legal@infoBlizz.com
                 </p>
               </section>
             </div>

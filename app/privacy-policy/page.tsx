@@ -57,7 +57,7 @@ export default function PrivacyPolicyPage() {
               <section>
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Contact Us</h2>
                 <p className="text-gray-600 dark:text-gray-300">
-                  If you have any questions about this Privacy Policy, please contact us at privacy@forbes.com
+                  If you have any questions about this Privacy Policy, please contact us at privacy@infoBlizz.com
                 </p>
               </section>
             </div>

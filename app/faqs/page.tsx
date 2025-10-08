@@ -2,27 +2,27 @@ export default function FAQsPage() {
   const faqs = [
     {
       question: "How often is the content updated?",
-      answer: "Our content is updated continuously throughout the day to bring you the latest business news and insights."
+      answer: "Our content is updated continuously throughout the day to bring you the latest Tech News and insights."
     },
     {
-      question: "Is Forbes content free to read?",
+      question: "Is infoBlizz content free to read?",
       answer: "Yes, most of our content is free to read. Some premium content may require a subscription."
     },
     {
-      question: "How can I subscribe to Forbes newsletters?",
+      question: "How can I subscribe to infoBlizz newsletters?",
       answer: "You can subscribe to our newsletters by entering your email address in the newsletter signup form found on our homepage."
     },
     {
-      question: "Can I share Forbes articles on social media?",
+      question: "Can I share infoBlizz articles on social media?",
       answer: "Yes, we encourage sharing our articles on social media. Each article has social sharing buttons for easy sharing."
     },
     {
-      question: "How do I contact Forbes for business inquiries?",
-      answer: "For business inquiries, please contact us at business@forbes.com or through our contact form."
+      question: "How do I contact infoBlizz for business inquiries?",
+      answer: "For business inquiries, please contact us at business@infoBlizz.com or through our contact form."
     },
     {
-      question: "Does Forbes have a mobile app?",
-      answer: "Yes, Forbes has mobile apps available for iOS and Android devices. You can download them from the App Store or Google Play Store."
+      question: "Does infoBlizz have a mobile app?",
+      answer: "Yes, infoBlizz has mobile apps available for iOS and Android devices. You can download them from the App Store or Google Play Store."
     }
   ]
 
@@ -53,7 +53,7 @@ export default function FAQsPage() {
               If you can't find the answer you're looking for, please don't hesitate to contact us.
             </p>
             <a 
-              href="mailto:support@forbes.com" 
+              href="mailto:support@infoBlizz.com" 
               className="inline-flex items-center text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium"
             >
               Contact Support

@@ -22,7 +22,7 @@ export default function CookiePolicyPage() {
               <section>
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">How We Use Cookies</h2>
                 <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
-                  Forbes uses cookies for several purposes:
+                  infoBlizz uses cookies for several purposes:
                 </p>
                 <ul className="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-300">
                   <li>To remember your preferences and settings</li>
@@ -76,7 +76,7 @@ export default function CookiePolicyPage() {
               <section>
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Contact Us</h2>
                 <p className="text-gray-600 dark:text-gray-300">
-                  If you have any questions about our use of cookies, please contact us at privacy@forbes.com
+                  If you have any questions about our use of cookies, please contact us at privacy@infoBlizz.com
                 </p>
               </section>
             </div>

@@ -1,6 +1,6 @@
 # API Integration Guide
 
-This document explains how to integrate your GET API with the Forbes-style CMS platform.
+This document explains how to integrate your GET API with the infoBlizz-style CMS platform.
 
 ## API Structure Expected
 
@@ -147,7 +147,7 @@ export default function HomePage() {
 
 ## Features Included
 
-✅ **Forbes-style UI Design**
+✅ **infoBlizz-style UI Design**
 - Centered logo
 - Right-side menu with About, FAQs, Privacy Policy, Terms & Conditions, Cookie Policy
 - Dark/light theme toggle
